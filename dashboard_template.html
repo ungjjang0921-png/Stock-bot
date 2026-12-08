@@ -96,6 +96,33 @@ select{flex:0 0 auto;max-width:46%}
 .tmr .rt{margin-left:auto;text-align:right;font-family:var(--mono)}
 .tmr .rt b{font-size:14px}
 .tmr .an{display:none;margin-top:8px;font-size:11.5px;line-height:1.6}.tmr.open .an{display:block}
+.scn-pick{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px;scrollbar-width:none}
+.scn-pick span{flex:none;font-size:12.5px;font-weight:700;padding:6px 11px;border-radius:16px;border:1px solid var(--line);color:var(--muted);cursor:pointer;white-space:nowrap}
+.scn-pick span.on{border-color:#ff6b7a;color:#fff;background:rgba(255,107,122,.14)}
+.scn-pick span i{font-style:normal;font-size:10.5px;margin-left:4px;color:#ff8f8f}
+.note{background:#0d1219;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.note .lbl{font-size:11.5px;color:var(--muted)}
+.note h3{margin:4px 0 2px;font-size:21px;letter-spacing:-.3px}
+.note .hl{font-size:18px;font-weight:900;line-height:1.35;margin:2px 0 4px}
+.note .hl.bad{color:#ff6b7a}.note .hl.warn{color:#f5b84a}.note .hl.ok{color:#22c55e}
+.note .sb{font-size:12px;color:var(--muted)}
+.nbox{background:#151c26;border-radius:12px;padding:11px 12px;margin-top:10px}
+.nbox.red{background:linear-gradient(180deg,rgba(120,30,40,.35),rgba(21,28,38,.9));border-left:3px solid #ff6b7a}
+.nbox h4{margin:0 0 8px;font-size:14px}
+.nrow{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #222c3a;font-size:12.5px}
+.nrow:last-child{border-bottom:0}.nrow .k{color:var(--muted);flex:none;max-width:45%}.nrow .v{text-align:right;font-weight:700}
+.nrow .v.r{color:#ff6b7a}.nrow .v.y{color:#f5b84a}.nrow .v.g{color:#22c55e}
+.ntl{font-size:12.5px;line-height:1.7}.ntl .d{font-family:var(--mono);color:#f5b84a;margin-right:6px}
+.ntl .dil{color:#ff8f8f;font-weight:700}
+.ncyc{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:12px}
+.ncyc span{padding:4px 8px;border-radius:8px;background:#1c2533;color:var(--muted)}
+.ncyc span.on{background:#ff6b7a;color:#fff;font-weight:800}
+.nchk{display:grid;grid-template-columns:22px 1fr auto;gap:6px;padding:7px 0;border-bottom:1px solid #222c3a;font-size:12.5px;align-items:center}
+.nchk:last-of-type{border-bottom:0}.nchk .n{color:var(--muted)}.nchk .x{font-weight:800}
+.nsc{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.nsc>div{background:#0f1722;border-radius:10px;padding:9px 10px;font-size:12px;line-height:1.6}
+.nsc b.t{display:block;font-size:13px;margin-bottom:3px}
+.nfoot{text-align:center;font-size:11px;color:var(--muted);margin-top:10px}
 .cst{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:12px;line-height:1.7;margin-bottom:8px}
 .cal{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
 .cal .ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
@@ -241,7 +268,7 @@ main{padding:12px 16px 40px;max-width:900px;margin:0 auto}
 .prob .pb i{display:block;height:100%;border-radius:3px;background:var(--good)}
 .prob em{font-style:normal;font-size:10.5px;color:var(--muted)}
 .prob .act{display:inline-block;margin-top:2px;font-size:11px;font-weight:700}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:10px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:10px}
 .tab{flex:1;text-align:center;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:10px;padding:9px 2px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
 .tab.on{border-color:var(--accent);color:var(--text);background:#0f2433}
 .hide{display:none!important}
@@ -337,7 +364,7 @@ main{padding:12px 16px 40px;max-width:900px;margin:0 auto}
 <header>
   <h1 style="display:flex;justify-content:space-between;align-items:center">🎯 펌핑 목적 워치리스트<span id="cur" onclick="toggleCur()" style="font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:14px;padding:4px 10px;cursor:pointer;background:var(--panel)"></span></h1>
   <div class="sub" id="sub"></div>
-  <div class="tabs" id="tabs"><span class="tab on" data-v="all">📋 워치</span><span class="tab" data-v="catch">📡 포착</span><span class="tab" data-v="pred">🔮 예측</span></div>
+  <div class="tabs" id="tabs"><span class="tab on" data-v="all">📋 워치</span><span class="tab" data-v="catch">📡 포착</span><span class="tab" data-v="pred">🔮 예측</span><span class="tab" data-v="sc">📝 시나리오</span></div>
   <div class="controls" id="ctl">
     <input id="q" placeholder="티커·회사명 검색" autocomplete="off">
     <select id="sort">
@@ -578,6 +605,94 @@ function catchDetail(c, hz){
 }
 // 휴장일·주말·장 열기 전엔 '오늘' 대신 마지막 거래일 날짜로
 function DAYL(){ return DATA.sess_old && DATA.sess_day ? `${DATA.sess_day}(마지막 거래일)` : "오늘"; }
+// ── 📝 시나리오 노트 ──
+const DIL_FORMS = ["424B4", "424B5", "424B3", "S-1", "S-1/A", "F-1", "F-1/A", "424B7"];
+function scnDay(){ const m = String(DATA.updated || "").match(/\d{4}-\d{2}-\d{2}/); return m ? new Date(m[0]) : new Date(); }
+function scnAgo(d){ return (scnDay() - new Date(d)) / 864e5; }
+function scnChecks(it){
+  const F = it.filings || [], tags = it.tags || [], tg = n => tags.find(x => x.name === n), d = it.deep || {};
+  const off = F.filter(f => scnAgo(f.date) <= 120 && (DIL_FORMS.includes(f.form) || (f.form === "8-K" && /3\.02/.test(f.items || ""))));
+  const fpi = F.some(f => ["6-K", "20-F", "F-1", "F-3", "F-1/A", "F-3/A"].includes(f.form));
+  const shelf = (d.cash || {}).shelf || (tg("Shelf") ? `${tg("Shelf").note}` : null);
+  const dilN = ((d.dil || {}).total) || 0, wl = (d.levels || []).filter(x => /워런트|전환|행사/.test(x.kind));
+  const split = tg("병합 이력") || tg("병합");
+  const C = [
+    ["효력 있는 선반등록(S-3/F-3)이 있나?", !!shelf, shelf ? esc(shelf) : "없음", "언제든 공모 가능"],
+    ["최근 4개월 안에 공모·증자 이력?", off.length > 0, off.length ? off.slice(0, 3).map(f => `${esc(f.form)} ${f.date.slice(5)}`).join(" · ") + (off.length > 3 ? ` 외 ${off.length - 3}건` : "") : "없음", "반복하는 회사는 또 함"],
+    ["남아 있는 워런트·전환 물량?", dilN > 0 || wl.length > 0, dilN ? `${Math.round(dilN).toLocaleString()}주${(d.dil || {}).pct ? ` (${d.dil.pct}%)` : ""}` : wl.length ? wl.map(x => `${esc(x.kind)} ${usd(x.px_adj)}`).slice(0, 2).join(" · ") : "확인 안 됨", "행사되면 매도 물량"],
+    ["외국 기업(FPI)인가?", fpi, fpi ? "6-K·20-F 제출" : "미국 기업", "20% 규칙 예외 가능 · 공시 느슨"],
+    ["최근 1년 안에 병합?", !!split, split ? esc(split.note || split.level) : "없음", "병합 → 유통 적음 → 급등 → 공모"],
+    ["$1 미달·상장 유지 통지?", !!tg("상장 유지"), tg("상장 유지") ? esc(tg("상장 유지").note || "") : "없음", "버티려면 또 병합·증자"],
+    ["현금 6개월 안에 바닥?", it.runway != null && it.runway < 6, it.runway != null ? `런웨이 ${(+it.runway).toFixed(1)}개월` : "모름", "돈 필요 → 오를 때 팜"],
+  ];
+  return {C, off, fpi, risk: C.filter(c => c[1]).length};
+}
+function scnList(){
+  const by = Object.fromEntries((DATA.items || []).map(i => [i.t, i])), T = [];
+  const add = t => { if (by[t] && !T.includes(t)) T.push(t); };
+  const hz = ((DATA.catch || {}).hz) || {};
+  ["0", "1"].forEach(k => ((hz[k] || {}).list || []).slice(0, 10).forEach(c => add(c.t)));
+  (DATA.items || []).filter(i => (i.chg || 0) >= 15).sort((a, b) => b.chg - a.chg).forEach(i => add(i.t));
+  (DATA.items || []).filter(i => i.watch).forEach(i => add(i.t));
+  return T.slice(0, 30).map(t => ({t, it: by[t], risk: scnChecks(by[t]).risk}));
+}
+function scnNote(x){
+  const cnt = v => v == null ? "-" : v >= 1e8 ? (v / 1e8).toFixed(2).replace(/\.?0+$/, "") + "억" : v >= 1e4 ? Math.round(v / 1e4).toLocaleString() + "만" : Math.round(v).toLocaleString();
+  const it = x.it, d = it.deep || {}, tp = it.trade || {}, K = scnChecks(it), F = it.filings || [];
+  const p = it.price, pc = v => v == null || !p ? "" : `${v >= p ? "+" : ""}${((v / p - 1) * 100).toFixed(0)}%`;
+  const ex = (() => { const hz = ((DATA.catch || {}).hz) || {}; for (const k of ["0", "1"]){ const c = ((hz[k] || {}).list || []).find(c => c.t === it.t); if (c) return c; } return null; })();
+  // 헤드라인
+  const r = K.risk, hot = (it.chg || 0) >= 20;
+  const recentOff = K.off.filter(f => scnAgo(f.date) <= 5);
+  const hl = recentOff.length ? [`급등 뒤 공모 공시 (${recentOff[0].form} ${recentOff[0].date.slice(5)}) → 물량 주의`, "bad"]
+    : r >= 4 ? [hot ? "펌핑 기대 → 공모 신호가 더 많아요" : "공모·물량 조건이 여러 개 겹쳐요", "bad"]
+    : r >= 2 ? ["공모 가능성 있음 · 조건부로만 접근", "warn"] : ["공모 흔적 적음 · 차트 시나리오 위주", "ok"];
+  // 사이클 위치
+  const sp = (it.tags || []).find(t => t.name === "병합 이력" || t.name === "병합");
+  let st = p < 1 ? 1 : 0;
+  if (sp && /20\d\d-\d\d-\d\d/.test(sp.note || "") && scnAgo((sp.note.match(/20\d\d-\d\d-\d\d/) || [])[0]) <= 90) st = 2;
+  if (hot) st = 3;
+  if (recentOff.length) st = (it.chg || 0) <= -25 ? 5 : 4;
+  const cyc = ["① $1 아래", "② 병합", "③ 급등", "④ 공모", "⑤ 물량·폭락"].map((n, i) => `<span class="${st === i + 1 ? "on" : ""}">${n}</span>`).join("→");
+  // 타임라인 (최근 120일)
+  const tl = F.filter(f => scnAgo(f.date) <= 120).slice(0, 10).map(f => {
+    const dil = DIL_FORMS.includes(f.form) || (f.form === "8-K" && /3\.02/.test(f.items || ""));
+    return `<div><span class="d">${esc(f.date.slice(5))}</span><span class="${dil ? "dil" : ""}">${esc(f.form)} · ${esc(f.ko || ({"6-K": "해외기업 수시공시", "20-F": "해외기업 연차보고서", "EFFECT": "증권신고 효력 발생"}[f.form] || ""))}${dil ? " ⚠ 증자·물량" : ""}</span>${f.url ? ` <a href="${esc(f.url)}" target="_blank" rel="noopener" style="color:var(--accent);font-size:11px">원문</a>` : ""}</div>`;
+  }).join("") || '<div style="color:var(--muted)">최근 4개월 공시 없음</div>';
+  const rep = K.off.length >= 2 ? `<div style="margin-top:6px;color:#f5b84a">🔁 처음이 아니에요 — 최근 4개월 증자·공모 서류 ${K.off.length}건 (${K.off.map(f => f.date.slice(5)).join(", ")})</div>` : "";
+  // 물량 계산
+  const sh = (it.sh || {}).now, dilN = (d.dil || {}).total || 0, bb = d.baby || {}, cs = d.cash || {};
+  const lv = (d.levels || []).slice().sort((a, b) => Math.abs(a.px_adj / p - 1) - Math.abs(b.px_adj / p - 1)).slice(0, 3).map(l => `<div class="nrow"><span class="k">${esc(l.kind)}</span><span class="v ${l.px_adj < p ? "r" : ""}">${usd(l.px_adj)} <small>${pc(l.px_adj)}</small>${l.px_adj < p ? " · 행사·매도 이득 구간" : ""}</span></div>`).join("");
+  const vol = `<div class="nbox red"><h4>🧮 숨은 물량 계산</h4>
+    <div class="nrow"><span class="k">지금 주식 수</span><span class="v">${sh ? cnt(sh) + "주" : "-"}${(it.sh || {}).growth ? ` <small>(6개월 ${it.sh.growth >= 0 ? "+" : ""}${it.sh.growth}%)</small>` : ""}</span></div>
+    <div class="nrow"><span class="k">유통 주식</span><span class="v">${it.float ? cnt(it.float) + "주" : "-"}</span></div>
+    <div class="nrow"><span class="k">워런트·전환 등 희석 가능</span><span class="v ${dilN ? "r" : ""}">${dilN ? "+" + cnt(dilN) + "주" + (sh ? ` (지금의 ${Math.round(dilN / sh * 100)}%)` : "") : "확인 안 됨"}</span></div>
+    ${lv}
+    ${bb.active ? `<div class="nrow"><span class="k">baby shelf 탈출가</span><span class="v y">${usd(bb.escape)} <small>${pc(bb.escape)}</small> · 여기 넘으면 증자 한도 풀림</span></div>` : ""}
+    <div class="nrow"><span class="k">현금 · 런웨이</span><span class="v ${it.runway != null && it.runway < 6 ? "r" : ""}">${cs.cash ? "$" + cnt(cs.cash) : "-"} · ${it.runway != null ? (+it.runway).toFixed(1) + "개월" : "-"}</span></div>
+    ${(d.atm || {}).active ? `<div class="nrow"><span class="k">ATM(시장가 매도 계약)</span><span class="v r">활성${d.atm.size ? " · $" + cnt(d.atm.size) : ""}${d.atm.agent ? " · " + esc(d.atm.agent) : ""}</span></div>` : ""}
+    ${(d.eloc || {}).active ? `<div class="nrow"><span class="k">ELOC(지분 매각 약정)</span><span class="v r">활성${d.eloc.size ? " · $" + cnt(d.eloc.size) : ""}</span></div>` : ""}
+  </div>`;
+  // 시나리오
+  const up = [ex && ex.exp, tp.t1, tp.t2, ...(d.ladder || []).filter(l => l.px > p && l.c !== "vio").map(l => l.px)].filter(v => v && v > p * 1.01).sort((a, b) => a - b);
+  const u1 = up[0], u2 = up.find(v => u1 && v > u1 * 1.05);
+  const bull = `<div><b class="t up">📈 오르면</b>조건: ${tp.e1 ? `${usd(tp.e1)}(${esc(tp.e1k || "VWAP")}) 위 유지` : "VWAP 위 유지"} + 거래량 붙음<br>${u1 ? `1차 ${usd(u1)} <b class="up">${pc(u1)}</b>` : "목표 계산 안 됨"}${u2 ? `<br>2차 ${usd(u2)} <b class="up">${pc(u2)}</b>` : ""}${(d.plus || []).length ? `<br><small style="color:var(--muted)">${d.plus.slice(0, 2).map(esc).join("<br>")}</small>` : ""}</div>`;
+  const bear = `<div><b class="t dn">📉 내리면</b>방아쇠: ${K.C[0][1] ? "공모 공시 (선반등록 있어 언제든)" : "지지선 이탈"}${K.C[2][1] ? " · 워런트 행사 매도" : ""}<br>${tp.e1 ? `지지 ${usd(tp.e1)} ${pc(tp.e1)}` : ""}${tp.stop ? `<br>손절 ${usd(tp.stop)} <b class="dn">${pc(tp.stop)}</b>` : ""}${K.off.length ? `<br>과거 공모가 기준 하단 가능` : ""}${(d.minus || []).length ? `<br><small style="color:var(--muted)">${d.minus.slice(0, 2).map(esc).join("<br>")}</small>` : ""}</div>`;
+  const chk = K.C.map((c, i) => `<div class="nchk"><span class="n">${i + 1}</span><span>${c[0]}<br><small style="color:var(--muted)">${c[2]} · ${c[3]}</small></span><span class="x ${c[1] ? "dn" : "up"}">${c[1] ? "예" : "아니오"}</span></div>`).join("");
+  return `<div class="note">
+    <div class="lbl">${esc(it.t)} 공부 노트 · ${esc(String(DATA.updated || "").slice(0, 10))}</div>
+    <h3>📄 ${esc(it.t)} · ${esc((it.name || "").slice(0, 34))}</h3>
+    <div class="hl ${hl[1]}">${esc(hl[0])}</div>
+    <div class="sb">${usd(p)} · ${DAYL()} <span class="${(it.chg || 0) >= 0 ? "up" : "dn"}">${(it.chg || 0) >= 0 ? "+" : ""}${(+(it.chg || 0)).toFixed(1)}%</span> · 시총 ${it.mcap ? "$" + cnt(it.mcap) : "-"} · ${K.fpi ? "외국 기업(FPI)" : "미국 기업"}${it.stage_name ? " · " + esc(it.stage_name) : ""}</div>
+    <div class="nbox"><h4>🔄 지금 사이클 위치</h4><div class="ncyc">${cyc}</div><div style="font-size:11px;color:var(--muted);margin-top:6px">병합 → 급등 → 공모 → 폭락이 반복되는 종목이 많아요. "누가 띄웠나"는 증명 못 하지만 "뛰면 판다"는 공시로 확인돼요.</div></div>
+    <div class="nbox"><h4>📋 무슨 일이 있었나 (최근 4개월 공시)</h4><div class="ntl">${tl}</div>${rep}</div>
+    ${vol}
+    <div class="nbox"><h4>🎬 시나리오</h4><div class="nsc">${bull}${bear}</div>${tp.verdict ? `<div style="margin-top:8px;font-size:12.5px">👉 대응: <b>${esc(tp.verdict)}</b></div>` : ""}</div>
+    <div class="nbox red"><h4>✅ 들어가기 전 체크리스트</h4>${chk}
+      <div style="margin-top:8px;font-size:13px;font-weight:800;${r >= 3 ? "color:#ff6b7a" : "color:#22c55e"}">${r >= 3 ? `→ ${r}개 겹침: 급등 = 펌핑 신호가 아니라 <u>공모 신호</u>일 수 있어요` : `→ ${r}개만 해당 · 공모 압력은 낮은 편`}</div></div>
+    <div class="nfoot">SEC 공시·사이트 데이터로 자동 작성 · 공부용 · 매수 추천 아님</div>
+  </div>`;
+}
 function catchCards(L, Z){
   const cls = r => r <= 3 ? "r1" : r <= 10 ? "r2" : "r3";
   return L.map((c, i) => `<div class="cc" id="cc-${esc(c.t)}"><div class="t1" onclick="catchToggle('${esc(c.t)}')" style="cursor:pointer"><span class="rk">${i + 1}</span>
@@ -1129,6 +1244,16 @@ function render(){
       <option value="soon" ${TS === "soon" ? "selected" : ""}>다음 저점 빠른 순</option><option value="rv" ${TS === "rv" ? "selected" : ""}>오늘 상대 거래량</option></select></div><div id="tml"></div>`;
     $("#list").innerHTML = h;
     tmList();
+    return;
+  }
+  if (TAB === "sc"){
+    $("#sub").textContent = `${DATA.updated} 업데이트 · 공시·데이터로 자동 작성한 종목 공부 노트`;
+    const L = scnList();
+    if (!L.length){ $("#list").innerHTML = '<div class="empty">아직 노트를 만들 종목이 없어요</div>'; return; }
+    if (!window.SCT || !L.find(x => x.t === SCT)) window.SCT = L[0].t;
+    $("#list").innerHTML = `<div class="intro">📝 <b>시나리오 노트</b> — 포착 상위·지금 급등 중·⭐관심 종목을 SEC 공시와 사이트 데이터로 정리했어요. 무슨 일이 있었는지, 물량이 얼마나 숨어 있는지, 오르면/내리면 어디까지인지, 들어가기 전 체크리스트까지. <span style="color:var(--muted)">자동 작성이라 공시 원문을 꼭 같이 보세요.</span></div>
+      <div class="scn-pick">${L.map(x => `<span class="${x.t === SCT ? "on" : ""}" onclick="SCT='${esc(x.t)}';render();window.scrollTo(0,0)">${esc(x.t)}${x.risk >= 3 ? `<i>⚠${x.risk}</i>` : ""}</span>`).join("")}</div>
+      ${scnNote(L.find(x => x.t === SCT))}`;
     return;
   }
   if (TAB === "catch"){
