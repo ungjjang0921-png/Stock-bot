@@ -502,15 +502,16 @@ def motive_tags(price, fl, fs, fin, df, today):
         tag("현금 조달", "급함", f"런웨이 {rw:.1f}개월"); raw += 2
     elif rw is not None and rw < 12:
         tag("현금 조달", "필요", f"런웨이 {rw:.1f}개월"); raw += 1
-    atm = has(fs, today, ["424B5"], 120)
-    shelf = has(fs, today, ["S-3", "S-3/A"], 3 * 365)
-    s1 = has(fs, today, ["S-1", "S-1/A"], 120)
+    # ATM 계약은 보통 1~3년 유지 → 1년 안 424B5면 활성으로 봄. 외국 기업(FPI)은 S-3 대신 F-3/F-1을 씀
+    atm = has(fs, today, ["424B5"], 365)
+    shelf = has(fs, today, ["S-3", "S-3/A", "F-3", "F-3/A"], 3 * 365)
+    s1 = has(fs, today, ["S-1", "S-1/A", "F-1", "F-1/A"], 120)
     if s1:
-        tag("공모 준비", "진행", f"S-1 {s1['date']}"); raw += 1
+        tag("공모 준비", "진행", f"{s1['form']} {s1['date']}"); raw += 1
     if atm:
         tag("ATM·공모", "활성", f"424B5 {atm['date']}")
     elif shelf:
-        tag("Shelf", "보유", f"S-3 {shelf['date']}")
+        tag("Shelf", "보유", f"{shelf['form']} {shelf['date']}")
 
     resale = has(fs, today, ["424B3"], 180) or has(fs, today, ["8-K"], 180, "3.02")
     if resale:
@@ -2715,6 +2716,7 @@ def main():
             EXT = {"mode": ext_mode()[0], "rows": []}
         CATCH = catchmod.build(items, PRED, SQUEEZE, now_et, live, EXT)
         CATCH["est"] = catchmod.rerank(CATCH, OUT.parent / "catch_log.json")   # 실제 적중 기록으로 재정렬
+        catchmod.sticky_fall(CATCH, cache_load("fallmem"))                   # 오늘 한 번 하락으로 빠진 종목은 다시 안 올림
         for z in CATCH.get("hz", {}).values():         # 잠든 초소형주는 이름·잠든 표시 채우기
             for c in z.get("list", []):
                 d = DORMANT.get(c["t"])

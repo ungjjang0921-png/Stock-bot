@@ -225,7 +225,33 @@ def falling(it: dict, r: dict, xe: dict, px: float) -> list[str]:
         out.append("20일선 아래 하락 추세")
     if (sn.get("relvol") or 0) >= 3 and (cnow or 0) < -3:
         out.append("거래량 터지며 하락 (물량 출회)")
+    # 공모 위험 과열: 며칠 사이 몇 배 오른 상태 + 언제든 팔 수 있는 선반등록·ATM → 급등 중 공모로 반토막 나는 패턴
+    names = {t["name"] for t in it.get("tags", [])}
+    shelf = names & {"ATM·공모", "Shelf", "공모 준비"}
+    if r.get("ret5", 0) >= 80 and shelf:
+        out.append(f"5일간 +{r['ret5']:.0f}% 과열 + {'/'.join(sorted(shelf))} 보유 — 급등 중 공모로 폭락 위험")
     return out
+
+
+def sticky_fall(cat: dict, mem: dict) -> None:
+    """오늘 하락 신호로 추천에서 빠졌던 종목은 같은 날 다시 1위로 올라오지 않게 (데이터가 비어 신호를 못 잴 때 대비)"""
+    day = cat.get("at", "")[:5]
+    if mem.get("day") != day:
+        mem.clear(); mem["day"] = day; mem["t"] = {}
+    for hz in ("0", "1"):
+        z = (cat.get("hz") or {}).get(hz)
+        if not z:
+            continue
+        for d in z.get("dropped", []):
+            mem["t"].setdefault(d["t"], d.get("why") or [])
+        keep = []
+        for c in z["list"]:
+            if c["t"] in mem["t"] and not c.get("fall"):
+                z.setdefault("dropped", []).append({"t": c["t"], "chg": c.get("chg"),
+                                                     "why": ["오늘 앞서 하락 신호로 빠진 종목 — 같은 날 다시 추천 안 함"] + mem["t"][c["t"]][:2]})
+                continue
+            keep.append(c)
+        z["list"] = keep
 
 
 # ── 고정 기록과 적중률 ──
