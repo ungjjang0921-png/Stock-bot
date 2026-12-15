@@ -893,6 +893,21 @@ function etClock(sec){
 function luld(B){
   // 정규장 거래정지 밴드 (Tier 2 소형주): 직전 5분 평균가 기준 · $3 초과 10% / $0.75~3 20% / $0.75 미만 min($0.15, 75%) · 장 시작 15분·마감 25분은 2배
   const n = B.length, m = etClock(B[n - 1].time - 9 * 3600);
+  if (m >= 1260 || m < 240){
+    // 야간장(나스닥 23/5, 2026-12-06~ · 미국 21:00~04:00 = 한국 낮 데이장 시간) 상·하한:
+    // 기준가 ① 공식 종가 ② 19:45 마지막 체결가 → 위는 높은 쪽 +20%, 아래는 낮은 쪽 −20% (최소 폭: $1 미만 종목 $1, 그 외 $3) · 밖에선 체결 안 됨
+    let r1 = null, r2 = null;
+    for (let i = n - 1; i >= 0; i--){
+      const mm = etClock(B[i].time - 9 * 3600);
+      if (r2 == null && mm >= 960 && mm <= 1185) r2 = B[i].close;
+      if (mm >= 570 && mm < 960){ r1 = B[i].close; break; }
+    }
+    if (r1 == null) return null;
+    if (r2 == null) r2 = r1;
+    const hi = Math.max(r1, r2), lo = Math.min(r1, r2), w = r1 < 1 ? 1 : 3;
+    const dn = lo - Math.max(lo * 0.2, w);
+    return {up: hi + Math.max(hi * 0.2, w), dn: dn > 0 ? dn : null, night: true};
+  }
   if (m < 570 || m >= 960) return null;
   const w = B.slice(-5), ref = w.reduce((s, b) => s + b.close, 0) / w.length;
   let band = ref > 3 ? ref * 0.10 : ref >= 0.75 ? ref * 0.20 : Math.min(0.15, ref * 0.75);
@@ -933,7 +948,7 @@ function drawLevels(el, cs, B, vw, it, t, last, lo, hi){
   const good = S[0] || null, stop = Math.max(Math.min((S[1] || S[0] || last * 0.88) * 0.98, last * 0.95), last * 0.75);
   const L = {
     plan: [["익절① ⅔", r1, "#ff6b7a", 0], ["익절② 나머지", r2, "#ff6b7a", 2], good && ["좋은 자리", good, "#22c55e", 2], ["손절", stop, "#5ea8ff", 2]],
-    halt: H ? [["⏸ 정지선", H.up, "#f5b84a", 1], ["⏸ 정지선", H.dn, "#f5b84a", 1]] : [],
+    halt: H ? [[H.night ? "⏸ 야간 상한" : "⏸ 정지선", H.up, "#f5b84a", 1], H.dn && [H.night ? "⏸ 야간 하한" : "⏸ 정지선", H.dn, "#f5b84a", 1]] : [],
     key: ((it.deep || {}).levels || []).filter(x => inR(x.px_adj)).slice(0, 4).map(x => [`${x.badge === "워런트" ? "워런트 " : ""}${x.kind}`, x.px_adj, "#b49cff", 1]),
     sr: [...sr.sup.map(x => [`지지${x.n > 1 ? `(${x.n}번)` : ""}`, x.px, "#5ea8ff", 2]), ...sr.res.map(x => [`저항${x.n > 1 ? `(${x.n}번)` : ""}`, x.px, "#ff6b7a", 2]),
       sr.vp && ["매물대", sr.vp, "#38bdf8", 1], phPx && [`과거 급등 고점 중간 +${ph.med}% (${ph.n}번)`, phPx, "#ff8f6b", 2]],
@@ -968,7 +983,8 @@ function drawLevels(el, cs, B, vw, it, t, last, lo, hi){
   else if (ratio != null && ratio <= 0.67) an.push(`🟢 <b>매집형</b> — ${dnV > 0 && ratio > 0.1 ? `오를 때 거래량이 떨어질 때의 <b>${(1 / ratio).toFixed(1)}배</b>` : "떨어질 때 거래량이 거의 없음"} → 사는 쪽이 강함`);
   else if (ratio != null) an.push(`⚪ <b>균형</b> — 오를 때·떨어질 때 거래량 비슷 (${ratio.toFixed(1)}배)`);
   if (ph) an.push(`📚 과거 급등(장중 +20% 이상) <b>${ph.n}번</b> · 고점 중간 <b>+${ph.med}%</b> → 전일 종가 기준 ${usd(phPx)}`);
-  if (H) an.push(`⏸ 거래정지선 위 ${usd(H.up)} (+${((H.up / last - 1) * 100).toFixed(0)}%) · 아래 ${usd(H.dn)} (${((H.dn / last - 1) * 100).toFixed(0)}%) <small style="color:var(--muted)">· 직전 5분 평균 기준 추정</small>`);
+  if (H && H.night) an.push(`🌙 야간장(데이장 시간) 상한 ${usd(H.up)} (+${((H.up / last - 1) * 100).toFixed(0)}%) · 하한 ${H.dn ? `${usd(H.dn)} (${((H.dn / last - 1) * 100).toFixed(0)}%)` : "사실상 없음 (최소 폭이 주가보다 큼)"} <small style="color:var(--muted)">· 나스닥 23/5 규칙: 종가·19:45 가격 기준 ±20% (최소 $${last < 1 ? 1 : 3}) · 이 밖에선 체결 안 됨</small>`);
+  else if (H) an.push(`⏸ 거래정지선 위 ${usd(H.up)} (+${((H.up / last - 1) * 100).toFixed(0)}%) · 아래 ${usd(H.dn)} (${((H.dn / last - 1) * 100).toFixed(0)}%) <small style="color:var(--muted)">· 직전 5분 평균 기준 추정</small>`);
   const an_ = el.parentNode.querySelector(".lan"); if (an_) an_.innerHTML = an.join("<br>");
   const trig = last >= v0 && vx != null && vx >= 1.5 && !(ratio >= 1.5);
   const pc = v => `${v >= last ? "+" : ""}${((v / last - 1) * 100).toFixed(0)}%`;
