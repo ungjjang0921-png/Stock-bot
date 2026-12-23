@@ -1707,9 +1707,14 @@ def daily_cached(tickers):
     c = cache_load("daily")
     miss = [t for t in tickers if t not in c]
     if miss:
-        c.update(daily(miss))
-        for t in miss:
-            c.setdefault(t, None)
+        got = daily(miss)
+        c.update(got)
+        # 대부분 실패(야후 차단·일시 오류)면 '없음'으로 저장하지 않고 다음 실행에서 다시 받음
+        if len(got) >= len(miss) * 0.5:
+            for t in miss:
+                c.setdefault(t, None)
+        else:
+            log.warning("일봉 다운로드 %d/%d만 성공 — 실패분은 다음 실행에서 재시도", len(got), len(miss))
     log.info("일봉 캐시 %d · 새로 받음 %d", len(tickers) - len(miss), len(miss))
     return {t: c[t] for t in tickers if c.get(t) is not None}
 
@@ -2676,7 +2681,10 @@ def main():
             # 예측은 '어제까지 일봉'만 쓰니 하루 한 번만 학습하고 나머지 실행은 재사용 (실행 시간 대폭 단축)
             pc = cache_load("pred")
             pk = str(target_session())
-            if pc.get("key") == pk and pc.get("out"):
+            def _full(o):                       # 전 종목 점수가 제대로 나왔나 (다운로드 일부 실패로 몇 개만 나온 결과는 재사용 안 함)
+                n = len(((o or {}).get("scores") or {}).get("1") or {})
+                return n >= max(30, len(PRICES) * 0.5)
+            if pc.get("key") == pk and pc.get("out") and _full(pc["out"]):
                 PRED = pc["out"]
                 if fx:
                     PRED["fx"] = fx
@@ -2685,7 +2693,11 @@ def main():
                 PRED = predmod.run(PRICES, info, target_session(),
                                    OUT.parent / "pred_log.json", fx, check=distress_news, filings=FS_ALL)
                 pc.clear()
-                pc.update({"key": pk, "out": PRED})
+                if _full(PRED):
+                    pc.update({"key": pk, "out": PRED})
+                else:
+                    log.warning("예측 점수가 %d종목뿐 — 저장 안 하고 다음 실행에서 다시 학습",
+                                len(((PRED or {}).get("scores") or {}).get("1") or {}))
                 log.info("예측 모델 %.0f초 · 기간 %s", time.time() - t_p, list((PRED or {}).get("horizons", {})))
             fa = (PRED or {}).get("fail") or {}
             ready = {h: v for h, v in fa.items() if v.get("ready")}
