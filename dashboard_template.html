@@ -604,7 +604,23 @@ function catchDetail(c, hz){
   return out.map(([k, txt]) => { const m = EN.find(x => x[0] === k); return `<div class="eb"><h5><span>${m[1]} ${m[2]} <small style="color:var(--muted);font-weight:400">${esc(m[3])}</small></span><b style="color:#ff7b8a">${e[k].rank}위</b></h5>${txt}</div>`; }).join("");
 }
 // 휴장일·주말·장 열기 전엔 '오늘' 대신 마지막 거래일 날짜로
-function DAYL(){ return DATA.sess_old && DATA.sess_day ? `${DATA.sess_day}(마지막 거래일)` : "오늘"; }
+// 장 끝난 뒤(애프터·야간·데이장 시간)엔 '정규장 등락'과 '정규장 마감 대비 지금(애프터)'을 나눠서 — 토스 "지난 정규장보다"와 같은 기준
+function chgTxt(t, fb){
+  const it = (DATA.items || []).find(i => i.t === t) || {}, sn = it.snap || {};
+  const f = v => `<span class="${v >= 0 ? "up" : "dn"}">${v >= 0 ? "+" : ""}${(+v).toFixed(1)}%</span>`;
+  if (sn.reg_done && sn.reg_last && sn.prev && sn.price && Math.abs(sn.price / sn.reg_last - 1) > 0.0005){
+    const day = sn.date && DATA.sess_old ? sn.date + " " : "";
+    return `${day}정규장 ${f((sn.reg_last / sn.prev - 1) * 100)} · 정규장 마감 대비 지금 ${f((sn.price / sn.reg_last - 1) * 100)}`;
+  }
+  return `${DAYL()} ${f(fb)}`;
+}
+function DAYL(){
+  if (!DATA.sess_old) return "오늘";
+  // 마지막 거래일: 종목 1분봉 날짜 중 가장 최근 (일봉 캐시가 늦게 갱신돼도 정확하게)
+  const d = (DATA.items || []).map(i => (i.snap || {}).sdate).filter(Boolean).sort().pop();
+  const lbl = d ? `${+d.slice(5, 7)}/${+d.slice(8, 10)}` : DATA.sess_day;
+  return lbl ? `${lbl}(마지막 거래일)` : "오늘";
+}
 // ── 📝 시나리오 노트 ──
 const DIL_FORMS = ["424B4", "424B5", "424B3", "S-1", "S-1/A", "F-1", "F-1/A", "424B7"];
 function scnDay(){ const m = String(DATA.updated || "").match(/\d{4}-\d{2}-\d{2}/); return m ? new Date(m[0]) : new Date(); }
@@ -683,7 +699,7 @@ function scnNote(x){
     <div class="lbl">${esc(it.t)} 공부 노트 · ${esc(String(DATA.updated || "").slice(0, 10))}</div>
     <h3>📄 ${esc(it.t)} · ${esc((it.name || "").slice(0, 34))}</h3>
     <div class="hl ${hl[1]}">${esc(hl[0])}</div>
-    <div class="sb">${usd(p)} · ${DAYL()} <span class="${(it.chg || 0) >= 0 ? "up" : "dn"}">${(it.chg || 0) >= 0 ? "+" : ""}${(+(it.chg || 0)).toFixed(1)}%</span> · 시총 ${it.mcap ? "$" + cnt(it.mcap) : "-"} · ${K.fpi ? "외국 기업(FPI)" : "미국 기업"}${it.stage_name ? " · " + esc(it.stage_name) : ""}</div>
+    <div class="sb">${usd(p)} · ${chgTxt(it.t, it.chg || 0)} · 시총 ${it.mcap ? "$" + cnt(it.mcap) : "-"} · ${K.fpi ? "외국 기업(FPI)" : "미국 기업"}${it.stage_name ? " · " + esc(it.stage_name) : ""}</div>
     <div class="nbox"><h4>🔄 지금 사이클 위치</h4><div class="ncyc">${cyc}</div><div style="font-size:11px;color:var(--muted);margin-top:6px">병합 → 급등 → 공모 → 폭락이 반복되는 종목이 많아요. "누가 띄웠나"는 증명 못 하지만 "뛰면 판다"는 공시로 확인돼요.</div></div>
     <div class="nbox"><h4>📋 무슨 일이 있었나 (최근 4개월 공시)</h4><div class="ntl">${tl}</div>${rep}</div>
     ${vol}
@@ -698,7 +714,7 @@ function catchCards(L, Z){
   return L.map((c, i) => `<div class="cc" id="cc-${esc(c.t)}"><div class="t1" onclick="catchToggle('${esc(c.t)}')" style="cursor:pointer"><span class="rk">${i + 1}</span>
         <div><div class="tk">${c.focus ? "🎯 " : ""}${esc(c.t)}${(c.badge || []).map(b => `<span style="font-size:10.5px;font-weight:700;margin-left:5px;padding:1px 6px;border-radius:6px;border:1px solid ${b === "부도위험" ? "#a23" : b === "ELOC" ? "#b8860b" : "#7a3b8c"};color:${b === "부도위험" ? "#ff7b8a" : b === "ELOC" ? "#f5b84a" : "#d59cf0"}">${esc(b)}</span>`).join("")}</div><div class="nm">${esc((c.name || "").slice(0, 32))}${c.pat ? " · " + esc(c.pat) : ""}</div></div>
         <div class="up2">${c.up != null ? (c.up >= 0 ? "+" : "") + c.up.toFixed(1) + "%" : "-"}<small>${c.cond ? "상승여력(급등 시)" : "상승여력"}</small></div></div>
-      <div class="en">진입 <b>${usd(c.px)}</b> → 예상 <b>${c.exp ? usd(c.exp) : "-"}</b> <small>(${c.cond ? "급등 시 중앙" : "유사 사례 중앙"})</small>${c.rng ? ` <small>(범위 ${c.rng[0] >= 0 ? "+" : ""}${c.rng[0]}% ~ +${c.rng[1]}%)</small>` : ""}${c.chg != null ? ` · ${DAYL()} <span class="${c.chg >= 0 ? "up" : "dn"}">${c.chg >= 0 ? "+" : ""}${(+c.chg).toFixed(1)}%</span>` : ""}</div>
+      <div class="en">진입 <b>${usd(c.px)}</b> → 예상 <b>${c.exp ? usd(c.exp) : "-"}</b> <small>(${c.cond ? "급등 시 중앙" : "유사 사례 중앙"})</small>${c.rng ? ` <small>(범위 ${c.rng[0] >= 0 ? "+" : ""}${c.rng[0]}% ~ +${c.rng[1]}%)</small>` : ""}${c.chg != null ? ` · ${chgTxt(c.t, c.chg)}` : ""}</div>
       ${c.est != null ? `<div class="en">🎯 과거 같은 자리 적중률 <b class="${c.est >= 35 ? "up" : ""}">${c.est}%</b> <small>(${esc((EN.find(x => x[0] === c.est_k) || [, "", c.est_k])[2])} ${esc(c.est_r)}위 · ${c.est_n}건)</small></div>` : ""}
       ${(c.fall || []).length ? `<div class="en" style="color:#ff8f8f">📉 하락 신호: ${c.fall.map(esc).join(" · ")} — 반등 확인 전엔 기다리기</div>` : ""}
       <div class="eh"><span>포착 엔진</span><span class="dots">${EN.map((_, k) => `<i class="${k < c.n ? "f" : ""}"></i>`).join("")} ${c.n}/${EN.length}</span></div>
